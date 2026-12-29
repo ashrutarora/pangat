@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pangat: seating plans that arrange themselves</title>
+<meta name="description" content="Free table seating planner for weddings and big dinners. Paste your guests, say who must be together or apart, and it arranges the tables. Nothing leaves your device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1><span lang="hi">पंगत</span> Pangat</h1>
+  <button id="undo" class="plain" disabled>Undo</button>
+  <button id="out" class="btn">Print or save</button>
+</header>
+
+<aside id="side">
+  <div class="tabs" role="tablist"><button role="tab" id="tab-guests" aria-controls="guests" aria-selected="true">Guests</button><button role="tab" id="tab-rules" aria-controls="rules" aria-selected="false">Rules</button></div>
+  <section id="guests" role="tabpanel" aria-labelledby="tab-guests">
+    <div class="row"><button id="add" class="btn wide">Add guests</button><input id="find" type="search" placeholder="Find a guest" aria-label="Find a guest"></div>
+    <div id="list"></div>
+  </section>
+  <section id="rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+    <form id="rule"><label for="r-a">Guest</label><input id="r-a" list="names" required autocomplete="off"><div class="pick"><label><input type="radio" name="type" value="apart" checked><span>keep apart from</span></label><label><input type="radio" name="type" value="together"><span>seat with</span></label></div><label for="r-b">Other guest</label><input id="r-b" list="names" required autocomplete="off"><p class="err" id="r-err" role="alert"></p><button class="btn wide">Add rule</button></form>
+    <ul id="rule-list"></ul>
+  </section>
+  <datalist id="names"></datalist><datalist id="circles"></datalist>
+</aside>
+
+<main>
+  <div id="bar"><div id="state" role="status"></div><button id="add-table" class="btn">Add tables</button><button id="arrange" class="btn main">Arrange for me</button></div>
+  <ul id="problems"></ul>
+  <div id="floor"><svg id="plan" role="group" aria-label="Table plan"></svg>
+    <div id="start"><h2>Seat everyone without the spreadsheet.</h2><p>Paste your guest list, say who must sit together or apart, and Pangat works out the tables.</p><div class="row"><button id="s-add" class="btn main">Add your guests</button><button id="s-demo" class="btn">See an example</button></div><p class="small">Free, with no account. Your list stays in this browser.</p></div>
+  </div>
+  <div id="holding" hidden><span></span><button class="plain" id="drop-hold">Cancel</button></div>
+</main>
+</div>
+
+<dialog id="d-add"><form method="dialog"><h2>Add guests</h2><p>One line for each party. People on the same line always sit together. A line ending in a colon names the circle for the lines below it.</p><label for="paste">Names</label><textarea id="paste" rows="11" spellcheck="false" placeholder="Bride's family:&#10;Asha, Vikram & Tara&#10;Leela +1&#10;&#10;College friends:&#10;Sam and Priya&#10;John"></textarea><p class="hint">You can also paste rows from Excel or Google Sheets with the columns Name, Circle, Meal and Party.</p><p id="reading" class="hint" role="status"></p><div class="ends"><button type="button" class="plain" data-close>Cancel</button><button value="yes" class="btn main">Add</button></div></form></dialog>
+
+<dialog id="d-tables"><form method="dialog"><h2>Add tables</h2><div class="two"><div><label for="t-n">How many</label><input id="t-n" type="number" min="1" max="100" value="4" required></div><div><label for="t-s">Seats at each</label><input id="t-s" type="number" min="1" max="60" value="10" required></div></div><div class="pick"><label><input type="radio" name="shape" value="round" checked><span>Round</span></label><label><input type="radio" name="shape" value="long"><span>Long</span></label></div><p id="t-hint" class="hint"></p><div class="ends"><button type="button" class="plain" data-close>Cancel</button><button value="yes" class="btn main">Add</button></div></form></dialog>
+
+<dialog id="d-guest"><form method="dialog"><h2 id="g-title"></h2><label for="g-name">Name</label><input id="g-name" required autocomplete="off"><div class="two"><div><label for="g-circle">Circle</label><input id="g-circle" list="circles" autocomplete="off"></div><div><label for="g-meal">Meal or note</label><input id="g-meal" autocomplete="off"></div></div><label for="g-table">Table</label><select id="g-table"></select><label class="check"><input id="g-lock" type="checkbox"><span>Keep at this table when arranging</span></label><p id="g-party" class="hint"></p><div class="ends"><button type="button" id="g-del" class="plain warn">Remove guest</button><button type="button" id="g-split" class="plain">Seat separately</button><button value="yes" class="btn main">Done</button></div></form></dialog>
+
+<dialog id="d-table"><form method="dialog"><h2>Table</h2><div class="two"><div><label for="e-name">Name</label><input id="e-name" required autocomplete="off"></div><div><label for="e-seats">Seats</label><input id="e-seats" type="number" min="1" max="60" required></div></div><div class="pick"><label><input type="radio" name="eshape" value="round"><span>Round</span></label><label><input type="radio" name="eshape" value="long"><span>Long</span></label></div><ul id="e-list"></ul><div class="ends"><button type="button" id="e-del" class="plain warn">Remove table</button><button value="yes" class="btn main">Done</button></div></form></dialog>
+
+<dialog id="d-out"><h2>Print or save</h2><ul class="acts">
+  <li><button data-out="tables"><b>Table lists</b><span>Who sits at each table, with meals</span></button></li>
+  <li><button data-out="names"><b>Find your seat</b><span>Every guest from A to Z, for the entrance</span></button></li>
+  <li><button data-out="cards"><b>Place cards</b><span>Folded name cards, eight to a page</span></button></li>
+  <li><button data-out="csv"><b>Spreadsheet</b><span>A CSV file for the caterer or venue</span></button></li>
+  <li><button data-out="file"><b>Save a copy</b><span>One file you can open on another device</span></button></li>
+  <li><button data-out="open"><b>Open a saved copy</b><span>Replaces the plan on screen</span></button></li>
+  <li><button data-out="clear"><b>Start a new plan</b><span>Clears everything. Undo brings it back</span></button></li>
+</ul><div class="ends"><button type="button" class="btn" data-close>Close</button></div></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<p id="toast" role="status"></p>
+<div id="print"></div>
+</body>
+</html>
